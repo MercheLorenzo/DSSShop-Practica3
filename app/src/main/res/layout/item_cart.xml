@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/shop_card" android:padding="12dp" android:layout_marginBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="76dp" android:layout_height="76dp" android:id="@+id/cartImage" android:background="@drawable/shop_image" android:padding="5dp" android:scaleType="fitCenter" android:contentDescription="Ilustración de categoría" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginLeft="12dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/name" android:text="" android:textSize="15sp" android:textColor="@color/ink" android:textStyle="bold" android:maxLines="3" android:ellipsize="end" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/price" android:text="" android:textSize="13sp" android:textColor="@color/muted" android:layout_marginTop="5dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/cartStock" android:text="" android:textSize="12sp" android:textColor="@color/muted" android:layout_marginTop="4dp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
+        <Button android:layout_width="48dp" android:layout_height="wrap_content" android:id="@+id/minus" style="@style/ShopSecondary" android:text="−" android:contentDescription="Quitar una unidad" />
+        <TextView android:layout_width="48dp" android:layout_height="48dp" android:id="@+id/quantity" android:text="" android:textSize="16sp" android:textColor="@color/ink" android:gravity="center" android:textStyle="bold" />
+        <Button android:layout_width="48dp" android:layout_height="wrap_content" android:id="@+id/plus" style="@style/ShopSecondary" android:text="+" android:contentDescription="Añadir una unidad" />
+        <TextView android:layout_width="0dp" android:layout_height="48dp" android:id="@+id/subtotal" android:text="" android:textSize="18sp" android:textColor="@color/brand_dark" android:layout_weight="1" android:gravity="end|center_vertical" android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

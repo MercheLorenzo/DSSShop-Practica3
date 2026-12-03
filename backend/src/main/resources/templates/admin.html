@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administración</title>
+
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+	<link rel="icon" type="image/png" th:href="@{/images/user.png}">
+</head>
+
+<body>
+
+    <!-- Volver al inicio / home button -->
+    <a class="home-link" th:href="@{/}">
+        <img th:src="@{/images/home4.png}" alt="Inicio">
+    </a>
+	
+	<div class="session-container">
+
+	    <div class="user-session" sec:authorize="isAuthenticated()">
+	        Iniciado sesión como
+	        <strong sec:authentication="name">admin</strong>
+	    </div>
+
+	    <a class="user-session login-link"
+	       th:href="@{/login}"
+	       sec:authorize="!isAuthenticated()">
+	        Iniciar sesión
+	    </a>
+
+	    <form th:action="@{/logout}"
+	          method="post"
+	          class="logout-form"
+	          sec:authorize="isAuthenticated()">
+
+	        <button type="submit" class="logout-button">
+	            Cerrar sesión
+	        </button>
+
+	    </form>
+
+	</div>
+
+    <h1>Panel de administración</h1>
+
+    <p class="subtitle">
+        Gestiona los productos y administra la base de datos.
+    </p>
+
+
+    <div class="admin-panels">
+
+        <!-- Gestionar productos -->
+        <div class="admin-card">
+
+            <div class="admin-icon">
+                📦
+            </div>
+
+            <h2>Gestionar productos</h2>
+
+            <p>
+                Añade, modifica, elimina y consulta los productos
+                de la aplicación.
+            </p>
+
+            <a class="admin-button products-button"
+               th:href="@{/products}">
+                Gestionar productos
+            </a>
+
+        </div>
+
+
+        <!-- Exportar base de datos -->
+        <div class="admin-card">
+
+            <div class="admin-icon">
+                🗄️
+            </div>
+
+            <h2>Exportar BD a SQL</h2>
+
+            <p>
+                Genera y descarga un archivo SQL con los productos
+                almacenados en la base de datos.
+            </p>
+
+			<button type="button"
+			        class="admin-button export-button"
+			        onclick="exportDatabase()">
+			    Exportar BD a SQL
+			</button>
+			
+			<div id="export-message"
+			     class="success-message"
+			     style="display: none;">
+			    ✅ BD exportada correctamente
+			</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Volver al inicio -->
+    <a class="back-home" th:href="@{/}">
+        ← Volver al inicio
+    </a>
+
+	<script>
+	    async function exportDatabase() {
+	        try {
+	            const response = await fetch('/admin/export');
+
+	            if (!response.ok) {
+	                throw new Error('Error al exportar la BD');
+	            }
+
+	            const blob = await response.blob();
+
+	            const url = window.URL.createObjectURL(blob);
+
+	            const a = document.createElement('a');
+	            a.href = url;
+	            a.download = 'products.sql';
+
+	            document.body.appendChild(a);
+	            a.click();
+	            a.remove();
+
+	            window.URL.revokeObjectURL(url);
+
+	            // Mostrar mensaje de exito
+	            document.getElementById('export-message').style.display = 'block';
+
+	        } catch (error) {
+	            alert('No se ha podido exportar la base de datos.');
+	        }
+	    }
+	</script>
+	
+</body>
+</html>

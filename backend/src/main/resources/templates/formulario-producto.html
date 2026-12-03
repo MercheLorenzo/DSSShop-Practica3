@@ -1,0 +1,70 @@
+<!-- formulario para añadir o editar productos -->
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Formulario de producto</title>
+	<link rel="stylesheet" th:href="@{/css/formulario-productos.css}">
+		<link rel="icon" type="image/png" th:href="@{/images/addForm.png}">
+</head>
+
+<body>
+
+    <h1>Añadir nuevo producto</h1>
+
+    <form th:action="@{/products/save}"
+          th:object="${product}"
+          method="post">
+
+        <!-- ID oculto -->
+        <input type="hidden" th:field="*{id}">
+
+        <!-- Nombre -->
+        <label for="name">Nombre:</label>
+        <input type="text"
+               id="name"
+               th:field="*{name}"
+               required>
+			   
+		<!-- Error del nombre -->
+		<div class="error"
+			   th:if="${#fields.hasErrors('name')}"
+			   th:errors="*{name}">
+		</div>	   
+
+        <!-- Precio -->
+        <label for="price">Precio:</label>
+        <input type="number"
+               id="price"
+               th:field="*{price}"
+               step="0.01"
+               min="0"
+               required>
+		
+		<!-- Error del precio -->
+		<div class="error"
+			   th:if="${#fields.hasErrors('price')}"
+		       th:errors="*{price}">
+		</div>
+
+        <label for="stock">Unidades en stock:</label>
+        <input id="stock" type="number" min="0" max="100000" th:field="*{stock}" required>
+        <div th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></div>
+        <!-- Boton guardar -->
+        <button type="submit">
+            Guardar
+        </button>
+
+    </form>
+
+    <!-- Volver a la lista -->
+    <a th:href="@{/products}">
+        Volver a productos
+    </a>
+
+</body>
+
+</html>

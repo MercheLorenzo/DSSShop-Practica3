@@ -1,0 +1,339 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #eee7f7, #e5f3ec);
+    color: #333;
+
+    padding: 70px 20px 40px 20px;
+}
+
+
+/* Título */
+
+h1 {
+    text-align: center;
+    color: #5b4775;
+    font-size: 34px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8d8394;
+    font-size: 16px;
+    margin-bottom: 40px;
+}
+
+
+/* Paneles */
+
+.admin-panels {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+}
+
+
+/* Tarjetas */
+
+.admin-card {
+    background: rgba(255, 255, 255, 0.92);
+
+    padding: 40px 30px;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+    box-shadow: 0 15px 40px rgba(90, 70, 120, 0.15);
+
+    transition:
+        transform 0.25s,
+        box-shadow 0.25s;
+}
+
+.admin-card:hover {
+    transform: translateY(-5px);
+
+    box-shadow: 0 20px 45px rgba(90, 70, 120, 0.20);
+}
+
+
+/* Iconos */
+
+.admin-icon {
+    font-size: 52px;
+    margin-bottom: 20px;
+}
+
+
+/* Títulos de las tarjetas */
+
+.admin-card h2 {
+    color: #5b4775;
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+
+/* Descripción */
+
+.admin-card p {
+    color: #8d8394;
+    font-size: 15px;
+    line-height: 1.6;
+
+    max-width: 380px;
+    margin: 0 auto 25px auto;
+}
+
+
+/* Botones */
+
+.admin-button {
+    display: inline-block;
+
+    padding: 12px 22px;
+
+    border-radius: 10px;
+
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        background 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+
+/* Botón productos */
+
+.products-button {
+    background: #8e6aaa;
+}
+
+.products-button:hover {
+    background: #76558f;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 16px rgba(142, 106, 170, 0.25);
+}
+
+
+/* Botón exportación */
+
+.export-button {
+    background: #6f9d7d;
+}
+
+.export-button:hover {
+    background: #5d896b;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 7px 16px rgba(111, 157, 125, 0.25);
+}
+
+
+/* Volver al inicio */
+
+.back-home {
+    display: block;
+
+    width: fit-content;
+
+    margin: 35px auto 0 auto;
+
+    color: #6a3d8f;
+
+    text-decoration: underline;
+
+    font-size: 15px;
+
+    transition:
+        color 0.2s,
+        transform 0.2s;
+}
+
+.back-home:hover {
+    color: #4f2d6d;
+
+    transform: scale(1.03);
+}
+
+.home-link {
+    position: absolute;
+
+    top: 20px;
+    left: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+
+    border-radius: 10px;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    box-shadow:
+        0 5px 15px rgba(90, 70, 120, 0.10);
+
+    transition:
+        transform 0.2s,
+        background 0.2s,
+        box-shadow 0.2s;
+}
+
+.home-link img {
+    width: 25px;
+    height: 25px;
+
+    object-fit: contain;
+}
+
+.home-link:hover {
+    background: #eee7f7;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 18px rgba(90, 70, 120, 0.15);
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 700px) {
+
+    .admin-panels {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    .admin-card {
+        padding: 30px 20px;
+    }
+}
+
+.success-message {
+    width: fit-content;
+    margin: 20px auto;
+    padding: 12px 22px;
+    border-radius: 10px;
+    background-color: #e5f3ec;
+    color: #4f7d60;
+    border: 1px solid #b9dcc5;
+    box-shadow: 0 6px 18px rgba(90, 120, 100, 0.12);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* ==============================
+   USUARIO Y CERRAR SESIÓN
+   ============================== */
+
+.session-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Usuario / iniciar sesión */
+
+.user-session {
+    padding: 9px 14px;
+
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    color: #765693;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 5px 15px rgba(90, 70, 120, 0.10);
+}
+
+.user-session strong {
+    color: #5b4775;
+    font-weight: 700;
+}
+
+/* Botón iniciar sesión */
+
+.login-link {
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.2s;
+}
+
+.login-link:hover {
+    background: #eee7f7;
+    color: #5b4775;
+    transform: translateY(-1px);
+}
+
+/* Formulario de cerrar sesión */
+
+.logout-form {
+    margin: 0;
+}
+
+/* Botón cerrar sesión */
+
+.logout-button {
+    padding: 7px 11px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #d9a7b0;
+    color: white;
+
+    font-family: inherit;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        transform 0.2s;
+}
+
+.logout-button:hover {
+    background: #c58e99;
+    transform: translateY(-1px);
+}

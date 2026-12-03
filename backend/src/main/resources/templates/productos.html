@@ -1,0 +1,282 @@
+<!-- lista de productos con opciones para añadir, editar o eliminar -->
+
+<!DOCTYPE html>
+<html lang="es"
+		xmlns:th="http://www.thymeleaf.org"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Productos</title>
+	<link rel="stylesheet" th:href="@{/css/products.css}">
+	<link rel="icon" type="image/png" th:href="@{/images/products.png}">
+<style>@media(max-width:700px){body{max-width:100%;margin:0;padding:12px;box-sizing:border-box}table{width:100%;display:block;overflow-x:auto}form{max-width:100%;flex-wrap:wrap}input,select,button{max-width:100%;box-sizing:border-box}td{overflow-wrap:anywhere} .pagination{flex-wrap:wrap}}</style></head>
+
+<body>
+	
+	<a class="home-link" th:href="@{/}">
+	    <img th:src="@{/images/home4.png}" alt="Inicio">
+	</a>
+	
+	<div class="session-container">
+
+	    <div class="user-session" sec:authorize="isAuthenticated()">
+	        Iniciado sesión como
+	        <strong sec:authentication="name">admin</strong>
+	    </div>
+
+	    <a class="user-session login-link"
+	       th:href="@{/login}"
+	       sec:authorize="!isAuthenticated()">
+	        Iniciar sesión
+	    </a>
+
+	    <form th:action="@{/logout}"
+	          method="post"
+	          class="logout-form"
+	          sec:authorize="isAuthenticated()">
+
+	        <button type="submit" class="logout-button">
+	            Cerrar sesión
+	        </button>
+
+	    </form>
+
+	</div>
+
+    <h1>Catálogo de productos</h1>
+	
+	<div class="success-message"
+	     th:if="${param.added != null}">
+	    ✅ Producto añadido al carrito
+	</div>
+	
+	<div class="success-message"
+	     th:if="${param.created != null}">
+	    ✅ Producto creado correctamente
+	</div>
+
+	<div class="success-message"
+	     th:if="${param.updated != null}">
+	    ✅ Producto modificado correctamente
+	</div>
+
+	<div class="success-message"
+	     th:if="${param.deleted != null}">
+	    ✅ Producto eliminado correctamente
+	</div>
+
+	<div class="top-buttons">
+
+	    <!-- Boton para añadir un producto -->
+	    <a th:href="@{/products/add}"
+	       sec:authorize="hasRole('ADMIN')">
+	        Añadir producto
+	    </a>
+
+	    <!-- Boton para entrar al carrito -->
+	    <a th:href="@{/cart}">
+	        Ver carrito
+	    </a>
+
+	</div>
+	
+	<form class="search-form" th:action="@{/products}" method="get">
+
+	    <input type="text"
+	           name="search"
+	           placeholder="Buscar producto..."
+	           th:value="${search}">
+
+	    <input type="number"
+	           name="minPrice"
+	           placeholder="Precio mínimo"
+	           min="0"
+	           step="0.01"
+	           th:value="${minPrice}">
+
+	    <input type="number"
+	           name="maxPrice"
+	           placeholder="Precio máximo"
+	           min="0"
+	           step="0.01"
+	           th:value="${maxPrice}">
+
+	    <button type="submit">
+	        Buscar
+	    </button>
+		
+		<!--Para limpiar filtros, vuelve a /products-->
+		<a class="clear-filters" th:href="@{/products}">
+		    Limpiar filtros
+		</a>
+
+	    <label for="sort">
+	        Ordenar por:
+	    </label>
+
+	    <select name="sort" id="sort">
+	        <option value="default"
+	                th:selected="${sort == 'default'}">
+	            Predeterminado
+	        </option>
+
+	        <option value="priceAsc"
+	                th:selected="${sort == 'priceAsc'}">
+	            Precio: menor a mayor
+	        </option>
+
+	        <option value="priceDesc"
+	                th:selected="${sort == 'priceDesc'}">
+	            Precio: mayor a menor
+	        </option>
+
+	        <option value="newest"
+	                th:selected="${sort == 'newest'}">
+	            Más nuevos
+	        </option>
+	    </select>
+
+	</form>
+
+    <br><br>
+	
+	<!-- INFO de paginacion -->
+	<div class="products-info" th:if="${totalProducts > 0}">
+	    Mostrando
+	    <strong th:text="${firstProduct}">1</strong>-<strong th:text="${lastProduct}">12</strong>
+	    de
+	    <strong th:text="${totalProducts}">35</strong>
+	    productos
+	</div>
+
+    <!-- Tabla de productos -->
+	<table th:if="${!#lists.isEmpty(products)}">
+
+        <thead>
+            <tr>
+				<!-- antes mostraba el id de los productos pero lo quite ya que no lo considero relevante para el usuario -->
+                <!--<th>ID</th>-->
+                <th>Nombre</th>
+                <th>Precio (€)</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <!-- recorremos todos los productos -->
+            <tr th:each="product : ${products}">
+
+                <!--<td th:text="${product.id}"></td>-->
+
+                <td><span th:text="${product.name}"></span><small th:text="| · Stock: ${product.stock}|"></small></td>
+
+				<td th:text="${#numbers.formatDecimal(product.price, 1, 2) + ' €'}"></td>
+                <td>
+					
+					<!-- Añadir al carrito -->
+					<form th:action="@{/cart/add/{id}(id=${product.id})}"
+					      method="post"
+					      style="display:inline;">
+					    <button type="submit">
+					        Añadir al carrito
+					    </button>
+					</form>
+
+                    <!-- Editar -->
+					<a th:href="@{/products/edit/{id}(id=${product.id})}"
+					   sec:authorize="hasRole('ADMIN')">
+					    Editar
+					</a>
+
+                    <!-- Eliminar -->
+					<form th:action="@{/products/delete/{id}(id=${product.id})}"
+					      method="post"
+					      style="display:inline;"
+					      sec:authorize="hasRole('ADMIN')"
+					      onsubmit="return confirm('¿Estás seguro de que quieres eliminar este producto?');">
+
+					    <button type="submit">
+					        Eliminar
+					    </button>
+
+					</form>
+
+					</form>
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+	
+	<div class="no-products" th:if="${#lists.isEmpty(products)}">
+
+	    <div class="no-products-icon">
+	        🔍
+	    </div>
+
+	    <h2>No se encontraron productos</h2>
+
+	    <p>
+	        No hay productos que coincidan con los filtros seleccionados.
+	    </p>
+
+	    <a class="clear-filters" th:href="@{/products}">
+	        Limpiar filtros
+	    </a>
+
+	</div>
+	
+	<!-- paginacion -->
+	<div class="pagination" th:if="${totalPages > 1}">
+
+	    <!-- Pagina anterior -->
+	    <a th:if="${currentPage > 0}"
+	       th:href="@{/products(
+	           page=${currentPage - 1},
+	           search=${search},
+	           minPrice=${minPrice},
+	           maxPrice=${maxPrice},
+			   sort=${sort}
+	       )}">
+	        ← Anterior
+	    </a>
+
+	    <!-- numeros de pagina -->
+	    <span th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}">
+
+	        <a th:href="@{/products(
+	            page=${pageNumber},
+	            search=${search},
+	            minPrice=${minPrice},
+	            maxPrice=${maxPrice},
+				sort=${sort}
+	        )}"
+	           th:text="${pageNumber + 1}"
+	           th:classappend="${pageNumber == currentPage} ? 'active' : ''">
+	        </a>
+
+	    </span>
+
+	    <!-- Pagina siguiente -->
+	    <a th:if="${currentPage < totalPages - 1}"
+	       th:href="@{/products(
+	           page=${currentPage + 1},
+	           search=${search},
+	           minPrice=${minPrice},
+	           maxPrice=${maxPrice},
+			   sort=${sort}
+	       )}">
+	        Siguiente →
+	    </a>
+
+	</div>
+
+</body>
+
+</html>

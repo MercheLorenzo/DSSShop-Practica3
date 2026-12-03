@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Inicio - DSS TechStore</title>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+	<link rel="icon" type="image/png" th:href="@{/images/home2.png}">
+</head>
+
+<body>
+	
+	<div class="session-container">
+
+	    <div class="user-session" sec:authorize="isAuthenticated()">
+	        Iniciado sesión como
+	        <strong sec:authentication="name">admin</strong>
+	    </div>
+
+	    <a class="user-session login-link"
+	       th:href="@{/login}"
+	       sec:authorize="!isAuthenticated()">
+	        Iniciar sesión
+	    </a>
+
+	    <form th:action="@{/logout}"
+	          method="post"
+	          class="logout-form"
+	          sec:authorize="isAuthenticated()">
+
+	        <button type="submit" class="logout-button">
+	            Cerrar sesión
+	        </button>
+
+	    </form>
+
+	</div>
+
+    <div class="home-container">
+
+        <h1>Bienvenido/a a DSS TechStore</h1>
+
+        <p>¿Qué quieres hacer?</p>
+
+        <div class="buttons-container">
+
+            <a th:href="@{/products}" class="home-button">
+                Ver catálogo de productos
+            </a>
+
+            <a th:href="@{/cart}" class="home-button">
+                Ver carrito
+            </a>
+
+            <a th:href="@{/admin}" class="home-button">
+                Administrar productos
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

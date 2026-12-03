@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <color name="brand_primary">#765594</color>
+    <color name="brand_dark">#5B4775</color>
+    <color name="brand_light">#EEE7F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="page">#F5F1F8</color>
+    <color name="ink">#30263C</color>
+    <color name="muted">#62556E</color>
+    <color name="line">#E5DDED</color>
+    <color name="stock_ok">#216343</color>
+    <color name="stock_low">#825315</color>
+    <color name="stock_out">#A42C49</color>
+</resources>

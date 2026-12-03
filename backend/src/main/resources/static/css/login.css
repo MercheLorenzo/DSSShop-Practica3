@@ -1,0 +1,331 @@
+/* ==============================
+   CONFIGURACIÓN GENERAL
+   ============================== */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: "Segoe UI", Arial, sans-serif;
+
+    background: linear-gradient(
+        135deg,
+        #eee7f7,
+        #e5f3ec
+    );
+
+    color: #333;
+}
+
+
+/* ==============================
+   CONTENEDOR DEL LOGIN
+   ============================== */
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+
+    padding: 40px;
+
+    background: #ffffff;
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 15px 40px rgba(90, 70, 120, 0.15);
+
+    text-align: center;
+}
+
+
+/* ==============================
+   TÍTULO
+   ============================== */
+
+h1 {
+    margin-bottom: 30px;
+
+    color: #5b4775;
+
+    font-size: 30px;
+    font-weight: 700;
+}
+
+
+/* ==============================
+   MENSAJES
+   ============================== */
+
+.error-message,
+.success-message {
+    margin-bottom: 20px;
+
+    padding: 12px 15px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+}
+
+
+/* Error */
+
+.error-message {
+    background-color: #fbe8ec;
+
+    border: 1px solid #e8b8c3;
+
+    color: #a33a52;
+}
+
+
+/* Logout correcto */
+
+.success-message {
+    background-color: #e5f4ec;
+
+    border: 1px solid #b5dbc6;
+
+    color: #397653;
+}
+
+
+/* ==============================
+   CAMPOS DEL FORMULARIO
+   ============================== */
+
+.form-group {
+    margin-bottom: 20px;
+
+    text-align: left;
+}
+
+
+/* Etiquetas */
+
+label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #594a68;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* Inputs */
+
+input {
+    width: 100%;
+
+    padding: 13px 15px;
+
+    border: 2px solid #ddd5e6;
+
+    border-radius: 10px;
+
+    background-color: #faf9fc;
+
+    color: #333;
+
+    font-size: 15px;
+
+    outline: none;
+
+    transition: 0.25s;
+}
+
+
+/* Placeholder */
+
+input::placeholder {
+    color: #aaa2b1;
+}
+
+
+/* Input seleccionado */
+
+input:focus {
+    border-color: #8b6ca8;
+
+    background-color: #fff;
+
+    box-shadow:
+        0 0 0 4px rgba(139, 108, 168, 0.12);
+}
+
+
+/* ==============================
+   BOTÓN INICIAR SESIÓN
+   ============================== */
+
+button {
+    width: 100%;
+
+    margin-top: 5px;
+
+    padding: 13px 20px;
+
+    border: none;
+
+    border-radius: 10px;
+	
+	/* LILA */
+	background: #8b6ca8;
+
+    color: white;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.25s;
+}
+
+
+/* Hover */
+
+button:hover {
+	background: #765693;
+		
+    transform: translateY(-2px);
+
+	box-shadow:
+		0 8px 18px rgba(139, 108, 168, 0.30);
+}
+
+
+/* Click */
+
+button:active {
+    transform: translateY(0);
+}
+
+
+/* ==============================
+   ENLACE VOLVER
+   ============================== */
+
+.back-link {
+    display: inline-block;
+
+    margin-top: 25px;
+
+    color: #6f9d7d;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    text-decoration: none;
+
+    transition: 0.2s;
+}
+
+
+.back-link:hover {
+    color: #8b6ca8;
+
+    text-decoration: underline;
+}
+
+
+/* ==============================
+   RESPONSIVE
+   ============================== */
+
+@media (max-width: 480px) {
+
+    .login-container {
+        width: calc(100% - 30px);
+
+        padding: 30px 25px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+}
+
+/* Enlaces de navegación */
+
+.navigation-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.home-link {
+    color: #6a3d8f;
+    text-decoration: underline;
+    font-size: 16px;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.home-link:hover {
+    color: #4f2d6d;
+    transform: scale(1.03);
+}
+
+.password-container {
+    position: relative;
+    width: 100%;
+}
+
+.password-container input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+
+    right: 10px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 32px !important;
+    height: 32px;
+
+    margin: 0 !important;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #6a3d8f;
+
+    font-size: 17px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    box-shadow: none !important;
+}
+
+.toggle-password:hover {
+    background: transparent;
+
+    color: #4f2d6d;
+
+    transform: translateY(-50%);
+
+    box-shadow: none !important;
+}

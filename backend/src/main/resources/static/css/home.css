@@ -1,0 +1,163 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #eee6f7, #e5f3ed);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.home-container {
+    background-color: white;
+    width: 90%;
+    max-width: 650px;
+    padding: 50px 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.home-container h1 {
+    color: #654c7c;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.home-container p {
+    color: #666;
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.home-button {
+    display: block;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background-color: #9b7bb5;
+    color: white;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.home-button:hover {
+    background-color: #80619a;
+    transform: translateY(-2px);
+}
+
+.home-button:nth-child(2) {
+    background-color: #75a88a;
+}
+
+.home-button:nth-child(2):hover {
+    background-color: #5e9274;
+}
+
+.home-button:nth-child(3) {
+    background-color: #a88bbd;
+}
+
+.home-button:nth-child(3):hover {
+    background-color: #8d70a3;
+}
+
+/* ==============================
+   USUARIO Y CERRAR SESIÓN
+   ============================== */
+
+.session-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Usuario / iniciar sesión */
+
+.user-session {
+    padding: 9px 14px;
+
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    color: #765693;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 5px 15px rgba(90, 70, 120, 0.10);
+}
+
+.user-session strong {
+    color: #5b4775;
+    font-weight: 700;
+}
+
+/* Botón iniciar sesión */
+
+.login-link {
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.2s;
+}
+
+.login-link:hover {
+    background: #eee7f7;
+    color: #5b4775;
+    transform: translateY(-1px);
+}
+
+/* Formulario de cerrar sesión */
+
+.logout-form {
+    margin: 0;
+}
+
+/* Botón cerrar sesión */
+
+.logout-button {
+    padding: 7px 11px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #d9a7b0;
+    color: white;
+
+    font-family: inherit;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        transform 0.2s;
+}
+
+.logout-button:hover {
+    background: #c58e99;
+    transform: translateY(-1px);
+}

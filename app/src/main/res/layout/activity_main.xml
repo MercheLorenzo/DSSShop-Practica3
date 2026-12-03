@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/page">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp" android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/heading" android:text="DSSShop" android:textSize="27sp" android:textColor="@color/brand_dark" android:textStyle="bold" />
+            </LinearLayout>
+            <Button android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/btnRefresh" style="@style/ShopSecondary" android:text="Actualizar" android:layout_marginLeft="8dp" />
+        </LinearLayout>
+        <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/search" style="@style/ShopInput" android:hint="Buscar productos…" android:inputType="text" android:singleLine="true" android:layout_marginTop="12dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/status" android:text="Cargando catálogo…" android:textSize="14sp" android:textColor="@color/muted" android:layout_marginTop="6dp" android:layout_marginBottom="8dp" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/recyclerProducts" android:layout_weight="1" android:clipToPadding="false" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingBottom="8dp" />
+    <LinearLayout android:id="@+id/pagination" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="4dp" android:paddingBottom="6dp" android:visibility="gone">
+        <Button android:id="@+id/btnPreviousPage" style="@style/ShopSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Anterior" />
+        <TextView android:id="@+id/txtPage" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="4dp" android:textSize="14sp" android:textStyle="bold" android:textColor="@color/brand_dark" />
+        <Button android:id="@+id/btnNextPage" style="@style/ShopSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Siguiente" />
+    </LinearLayout>
+    <include layout="@layout/bottom_navigation" />
+</LinearLayout>

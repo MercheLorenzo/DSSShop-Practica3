@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es"
+	  xmlns:th="http://www.thymeleaf.org"
+	  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Carrito</title>
+	<link rel="stylesheet" th:href="@{/css/cart.css}">
+	<link rel="icon" type="image/png" th:href="@{/images/cart.png}">
+</head>
+
+<body>
+	
+	<a class="home-link" th:href="@{/}">
+	    <img th:src="@{/images/home4.png}" alt="Inicio">
+	</a>
+	
+	<div class="session-container">
+
+	    <div class="user-session" sec:authorize="isAuthenticated()">
+	        Iniciado sesión como
+	        <strong sec:authentication="name">admin</strong>
+	    </div>
+
+	    <a class="user-session login-link"
+	       th:href="@{/login}"
+	       sec:authorize="!isAuthenticated()">
+	        Iniciar sesión
+	    </a>
+
+	    <form th:action="@{/logout}"
+	          method="post"
+	          class="logout-form"
+	          sec:authorize="isAuthenticated()">
+
+	        <button type="submit" class="logout-button">
+	            Cerrar sesión
+	        </button>
+
+	    </form>
+
+	</div>
+
+    <h1>Carrito de compra</h1>
+	
+	<div class="cart-count">
+	    <span>Total de productos en el carrito:</span>
+	    <strong th:text="${totalProducts}">0</strong>
+	</div>
+
+    <!-- Comprobar si el carrito esta vacio -->
+	<div class="empty-cart" th:if="${#lists.isEmpty(cart)}">
+
+	    <div class="empty-cart-icon">🛒</div>
+
+	    <h2>El carrito está vacío</h2>
+
+	    <p>Aún no has añadido ningún producto al carrito.</p>
+
+	    <a th:href="@{/products}">
+	        Ver productos
+	    </a>
+
+	</div>
+
+	<div class="products-info" th:if="${totalProducts > 0}">
+	    Mostrando
+	    <strong th:text="${firstProduct}">1</strong>-<strong th:text="${lastProduct}">12</strong>
+	    de
+	    <strong th:text="${totalProducts}">25</strong>
+	    productos
+	</div>
+	
+    <!-- Mostrar productos -->
+	<table th:if="${!#lists.isEmpty(cart)}">
+
+        <thead>
+            <tr>
+                <!--<th>ID</th>-->
+                <th>Nombre</th>
+                <th>Precio (€)</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr th:each="product : ${cart}">
+
+				<!-- antes mostraba el id del producto pero ya no, no lo considero relevante para el usuario -->
+                <!--<td th:text="${product.id}"></td>-->
+
+                <td th:text="${product.name}"></td>
+
+				<td th:text="${#numbers.formatDecimal(product.price, 1, 2) + ' €'}"></td>
+                <td>
+
+                    <!-- Eliminar producto -->
+					<form th:action="@{/cart/remove/{id}(id=${product.id})}"
+					      method="post"
+					      onsubmit="return confirm('¿Estás seguro de que quieres eliminar este producto del carrito?');">
+
+					    <button type="submit">
+					        Eliminar
+					    </button>
+
+					</form>
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+	
+	<div class="cart-actions">
+
+	    <form th:action="@{/cart/clear}" method="post"
+	          onsubmit="return confirm('¿Estás seguro de que quieres vaciar todo el carrito?');">
+
+	        <button type="submit" class="clear-cart-button">
+	            Vaciar carrito
+	        </button>
+
+	    </form>
+
+	</div>
+	
+	<div class="cart-total" th:if="${!#lists.isEmpty(cart)}">
+
+	    <span>Total:</span>
+
+	    <strong th:text="${#numbers.formatDecimal(total, 1, 2) + ' €'}">
+	        0,00 €
+	    </strong>
+
+	</div>
+	
+	<div class="pagination" th:if="${totalPages > 1}">
+
+	    <a th:if="${currentPage > 0}"
+	       th:href="@{/cart(page=${currentPage - 1})}">
+	        ← Anterior
+	    </a>
+
+	    <span th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}">
+	        <a th:href="@{/cart(page=${pageNumber})}"
+	           th:text="${pageNumber + 1}"
+	           th:classappend="${pageNumber == currentPage} ? 'active' : ''">
+	        </a>
+	    </span>
+
+	    <a th:if="${currentPage < totalPages - 1}"
+	       th:href="@{/cart(page=${currentPage + 1})}">
+	        Siguiente →
+	    </a>
+
+	</div>
+
+    <br>
+
+    <!-- Seguir comprando -->
+    <a th:href="@{/products}">
+        Seguir comprando
+    </a>
+
+</body>
+
+</html>

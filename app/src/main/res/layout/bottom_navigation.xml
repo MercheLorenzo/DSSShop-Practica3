@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:background="@color/surface" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/bottomNavigation">
+    <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/btnCatalog" style="@style/ShopNav" android:layout_weight="1" android:text="Catálogo" android:drawableTop="@drawable/nav_home" />
+    <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/btnCart" style="@style/ShopNav" android:layout_weight="1" android:text="Carrito" android:drawableTop="@drawable/nav_cart" />
+    <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/btnMaps" style="@style/ShopNav" android:layout_weight="1" android:text="Almacenes" android:drawableTop="@drawable/nav_pin" />
+    <Button android:layout_width="0dp" android:layout_height="wrap_content" android:id="@+id/btnAdmin" style="@style/ShopNav" android:layout_weight="1" android:text="Gestión" android:drawableTop="@drawable/nav_settings" />
+</LinearLayout>

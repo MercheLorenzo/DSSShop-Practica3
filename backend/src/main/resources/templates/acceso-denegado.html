@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Acceso denegado</title>
+
+    <link rel="stylesheet" th:href="@{/css/acceso-denegado.css}">
+	<link rel="icon" type="image/png" th:href="@{/images/denied2.png}">
+</head>
+
+<body>
+
+    <div class="error-container">
+
+        <div class="error-icon">🔒</div>
+
+        <h1>Acceso denegado</h1>
+
+        <p>
+            No tienes permisos para acceder a esta página.
+        </p>
+
+        <p class="explanation">
+            Esta sección requiere permisos de <strong>administrador</strong>.
+        </p>
+
+        <div class="buttons">
+            <a th:href="@{/}" class="button primary">
+                Volver al inicio
+            </a>
+
+            <a th:href="@{/products}" class="button secondary">
+                Ver productos
+            </a>
+        </div>
+
+    </div>
+
+</body>
+</html>
