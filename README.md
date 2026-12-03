@@ -1,163 +1,246 @@
-# DSSShop — Práctica 3 DSS
-**Universidad de Granada · Curso 2026–2027 · Mercedes Lorenzo Aragón**
+# DSSShop — Práctica 3 de DSS
 
-Cliente Android nativo para el catálogo informático de la práctica 1. Java, Android Views (XML), Retrofit/Gson, RecyclerView, carrito persistente, pedidos académicos, Maps SDK y administración protegida. El backend adapta el código Spring Boot de P1 y conserva el sitio web Thymeleaf.
+**Mercedes Lorenzo Aragón · Universidad de Granada · Curso 2026–2027**
 
-## 1. Requisitos
-- Windows, Android Studio (profesor: Rabbit 2), Android SDK 35, Platform-Tools y un Pixel 8 con imagen Android 15/API 35 **Google Play** o Google APIs. Tablet Android 8 (API 26) o superior con Google Play Services para mapas.
-- JDK 21 para Spring Boot (el POM conserva la versión 4.1.1 de P1). JDK 17 o 21 para Gradle 8.9 / AGP 8.7.3. Internet para descargar dependencias y consultar Maps.
-- PowerShell. No es necesario instalar Maven globalmente: se conserva el Maven Wrapper de P1. Python 3 opcional para el smoke test REST.
+Cliente Android nativo de comercio electrónico que reutiliza y amplía el backend Spring Boot de la práctica 1. Ofrece catálogo informático, carrito, pedidos académicos, administración autorizada, geolocalización y almacenes. Conserva la web Thymeleaf de P1, independiente del cliente Android. No se realizan pagos reales.
 
-## 2. Arrancar el backend (primero)
-Descomprime el ZIP en una carpeta normal (no abras dentro del ZIP). Abre PowerShell en `DSSShop`:
+Repositorio privado: [MercheLorenzo/DSSShop-Practica3](https://github.com/MercheLorenzo/DSSShop-Practica3).
+
+## Funcionalidades
+
+- Catálogo público: RecyclerView, cuadrícula adaptable de 1–4 columnas según ancho, búsqueda por nombre sobre todos los resultados y paginación local de 12 productos.
+- Identidad morada, ilustraciones vectoriales por categoría, nombre completo en detalles, precio en euros y etiquetas de stock (disponible, bajo o agotado).
+- Carrito agrupado por producto, cantidades, subtotales, vaciado y persistencia en SharedPreferences. Checkout autenticado, control de existencias, total calculado en el servidor e idempotencia por usuario y `requestId`.
+- Gestión con rol ADMIN: alta, edición, baja, búsqueda y paginación; sesión administrativa temporal en memoria y revalidación al volver a Gestión.
+- Almacenes de demostración recibidos desde REST, marcadores con nombre y dirección orientativa, información del almacén, ubicación del dispositivo con permiso e indicaciones mediante Google Maps.
+- Navegación inferior común: Catálogo, Carrito, Almacenes y Gestión.
+
+## Tecnologías y requisitos
+
+| Componente | Tecnología / versión |
+|---|---|
+| Android | Java (nivel de compilación 17), XML / Views, AppCompat 1.7.0 |
+| SDK | compileSdk 35, targetSdk 34, minSdk 26 |
+| Gradle | Wrapper 8.9, Android Gradle Plugin 8.7.3, Daemon JVM 21 |
+| REST | Retrofit 2.11.0, converter-gson 2.11.0, OkHttp |
+| Listas | RecyclerView 1.4.0 |
+| Mapas | Maps SDK 19.2.0, Play Services Location 21.3.0 |
+| Backend | JDK 21, Spring Boot 4.1.1 (POM), Spring MVC, Security, JPA, H2, Thymeleaf |
+| Pruebas | JUnit 4.13.2, Java autónomo y Python 3 |
+
+Instalar Android Studio, Android SDK 35, Build-Tools y Platform-Tools. Para Pixel 8 usar Android 15/API 35 con Google APIs o Google Play. Para tablet, Android 8 o posterior y Google Play Services para mapas. Se requiere JDK 21, PowerShell y conexión a internet para dependencias y mapas. Los wrappers Gradle y Maven están incluidos; no hace falta regenerarlos ni instalar Maven globalmente.
+
+## 1. Arrancar el backend (Windows)
+
+Desde la raíz, en una terminal dedicada:
 
 ```powershell
 cd backend
 java -version
-$env:DSS_ADMIN_PASSWORD = (New-Object System.Management.Automation.PSCredential('admin',(Read-Host 'Contraseña local de admin' -AsSecureString))).GetNetworkCredential().Password
-$env:DSS_USER_PASSWORD = (New-Object System.Management.Automation.PSCredential('user',(Read-Host 'Contraseña local de user' -AsSecureString))).GetNetworkCredential().Password
+$env:DSS_ADMIN_PASSWORD = (New-Object System.Management.Automation.PSCredential('admin',(Read-Host 'Contraseña admin de prueba' -AsSecureString))).GetNetworkCredential().Password
+$env:DSS_USER_PASSWORD = (New-Object System.Management.Automation.PSCredential('user',(Read-Host 'Contraseña user de prueba' -AsSecureString))).GetNetworkCredential().Password
 .\mvnw.cmd spring-boot:run
 ```
 
-Elige contraseñas de demostración distintas, no tus credenciales personales. Se crean las cuentas `admin` (ADMIN) y `user` (USER) en el primer arranque, solo si aún no existen y sus variables tienen valor. Las contraseñas se codifican con BCrypt. La base H2 se crea en `backend/data/`; no se copia la antigua base de P1 ni sus cuentas. La semilla carga 36 productos originales y 20 unidades de stock ficticias por producto. Si la base ya existe, cambiar variables no cambia las contraseñas de cuentas existentes. Para reiniciar únicamente una base desechable de pruebas, detén el servidor, haz copia de `backend/data` fuera del repositorio y renombra esa carpeta; el siguiente arranque crea otra.
+Elegir contraseñas de demostración distintas de las personales. `DataInitializer` crea `admin` (ADMIN) y `user` (USER) solo si no existen y hay valor en sus variables; almacena hashes BCrypt. Cambiar las variables no cambia las contraseñas ya existentes. H2 usa `jdbc:h2:file:./data/testdb` (en `backend/data/` si se inicia desde esa carpeta). Una base nueva carga 36 productos de P1 con stock inicial ficticio de 20. `DSS_DB_USER` y `DSS_DB_PASSWORD` son configurables; por defecto `sa` con contraseña vacía para desarrollo local. La consola H2 está deshabilitada.
 
-No cierres esta terminal. En el navegador de Windows, abre <http://localhost:8080/api/products> (JSON) y <http://localhost:8080/products> (catálogo web). Si no hay JSON, corrige el backend antes de Android. En otra terminal:
+Dejar el backend en ejecución, ligado a `127.0.0.1:8080`. En otra terminal:
 
 ```powershell
 Invoke-RestMethod http://localhost:8080/api/products | Select-Object -First 3
 Invoke-RestMethod http://localhost:8080/api/stores
 ```
 
-Se enlaza únicamente a 127.0.0.1. No abras puertos del router ni publiques este servidor HTTP. Para tablet se usa USB/ADB reverse, no la red pública. El antiguo acceso a consola H2 se ha deshabilitado.
+La web heredada está en <http://localhost:8080/> y <http://localhost:8080/products>; no es la app Android. No exponer el servidor local HTTP a internet ni abrir el firewall.
 
-## 3. Preparar Gradle y abrir Android Studio
-El ZIP incluye scripts de arranque y configuración de Gradle 8.9. No se incluye el JAR binario oficial del wrapper porque no fue posible descargarlo en el entorno de creación. **Antes de abrir Android Studio**, desde la raíz ejecuta lo siguiente una vez; el script descarga Gradle desde services.gradle.org, verifica SHA-256 y genera el wrapper oficial:
+## 2. Preparar Android Studio
 
-```powershell
-cd .. # solo si estás en backend; usa una segunda terminal
-java -version
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" # ajusta si tu SDK está en otra ruta
-.\gradlew.bat wrapper --gradle-version 8.9 --distribution-type bin
-```
+Abrir la carpeta raíz `DSSShop`, no `app` ni `backend`. Seleccionar JDK 21 en Settings → Build, Execution, Deployment → Build Tools → Gradle; usar wrapper. Comprobar `gradle/gradle-daemon-jvm.properties` (`toolchainVersion=21`) y sincronizar.
 
-Si la política de PowerShell bloquea el script local revisado, puedes ejecutar `powershell -NoProfile -ExecutionPolicy RemoteSigned -File .\bootstrap-gradle.ps1` o configurar Gradle 8.9 localmente en Android Studio. No cambies la política global. Si falta Java, configura JAVA_HOME con la ruta de un JDK instalado. El primer arranque necesita internet.
-
-En Android Studio: File → Open → selecciona **DSSShop**, no `backend` ni `app`. Trust Project si has revisado los archivos. Settings → Build, Execution, Deployment → Build Tools → Gradle: Gradle JDK 17/21 y wrapper. SDK Manager: instala Android 15 (API 35), SDK Build-Tools y Platform-Tools. Deja que Android Studio cree `local.properties` con `sdk.dir`. Sync Project with Gradle Files. Si el IDE propone actualizar AGP, no es necesario para esta versión; usa las versiones fijadas inicialmente.
-
-En `local.properties`, sin borrar `sdk.dir`, añade:
+En `local.properties` (creado por Android Studio; conservar `sdk.dir`), añadir:
 
 ```properties
 API_BASE_URL=http://10.0.2.2:8080/
-MAPS_API_KEY=TU_CLAVE_RESTRINGIDA
+MAPS_API_KEY=
 ```
 
-Sustituye el marcador por tu clave local real o deja MAPS_API_KEY vacío hasta configurarla. No subas el archivo. El resto de funciones no requiere Google Maps. El botón de mapas muestra un aviso cuando la clave está vacía.
+La barra final de la URL es necesaria para Retrofit. La clave puede quedarse vacía hasta configurar Maps; la navegación a Almacenes mostrará un aviso. No versionar `local.properties`.
 
-## 4. Google Maps (configuración local)
-1. Google Cloud Console → proyecto propio → APIs y servicios → Biblioteca → habilitar **Maps SDK for Android**. Se necesita un proyecto con facturación activa; revisa costes/cuotas y utiliza una cuenta autorizada para gestionarlos.
-2. En la terminal de Android Studio, ejecuta `.\gradlew.bat signingReport` y localiza SHA-1 de `debug`.
-3. APIs y servicios → Credenciales → crea o edita una API key. Restricciones de aplicación → Android apps → añade paquete `es.ugr.dss.dssshop` y el SHA-1 debug real. Restricciones de API → solo Maps SDK for Android.
-4. Copia la clave a `local.properties`, sincroniza y recompila. Si cambias de ordenador/keystore o haces release, añade la huella correspondiente (idealmente una clave separada). El SHA-1 no es contraseña. El APK contiene la clave: ocultarla de Git no basta; las restricciones de Google son imprescindibles.
-5. En la pantalla Almacenes se muestran dos ubicaciones ficticias en Granada obtenidas de REST. Pulsa Mi ubicación y concede permiso solo durante el uso; selecciona marcador y pulsa Indicaciones. Abre Google Maps o un navegador mediante Maps URL; no necesita Directions API ni una segunda clave. La app no guarda ni envía al backend la ubicación.
+```powershell
+.\gradlew.bat --version
+.\gradlew.bat assembleDebug
+.\gradlew.bat testDebugUnitTest
+```
 
-## 5. Ejecutar en Pixel 8
-1. Device Manager → Create virtual device → Phone → Pixel 8 → Android 15/API 35, imagen Google Play/Google APIs → Finish → Start.
-2. Confirma `API_BASE_URL=http://10.0.2.2:8080/` en local.properties. `10.0.2.2` es el alias del loopback de Windows desde Android Emulator.
-3. Selector de ejecución → app → Pixel 8 → Run (triángulo verde). Comprueba catálogo, búsqueda, añadir, carrito y checkout con `user`; administración con `admin`.
-4. Para simular GPS: Extended controls (⋯) → Location → Single points → selecciona una ubicación de prueba en Granada → Set location. Abre Almacenes → Mi ubicación y permite el permiso.
+## 3. Google Maps
 
-## 6. Ejecutar en tablet USB (sin abrir firewall)
-1. Tablet → Ajustes → Acerca de la tablet → pulsa 7 veces Número de compilación (en algunos modelos está en Información de software). Abre Opciones de desarrollador → Depuración USB.
-2. Conecta un cable USB de datos, desbloquea y acepta la huella RSA de tu propio portátil. En Windows, instala el controlador USB del fabricante si Android Studio no detecta el dispositivo.
-3. En PowerShell (ajusta SDK si instalaste en otra ruta):
+En un proyecto de Google Cloud autorizado, habilitar **Maps SDK for Android** y comprobar las condiciones de facturación y cuotas. Obtener el SHA-1 del certificado debug:
+
+```powershell
+.\gradlew.bat signingReport
+```
+
+Restringir la clave a aplicaciones Android: paquete `es.ugr.dss.dssshop` y SHA-1 debug real. Restringir también la API a Maps SDK for Android. Escribir la clave local en `MAPS_API_KEY` dentro de `local.properties`, sincronizar y recompilar. Otro equipo o certificado puede requerir otra restricción/clave. El APK incorpora la clave, por lo que las restricciones son imprescindibles; no publicar el APK con una clave personal.
+
+Las indicaciones se abren mediante un `Intent ACTION_VIEW` con una Maps URL cuyo destino son las coordenadas del almacén. No se emplea Directions API ni se dibuja una ruta propia. La posición del dispositivo no se envía al backend de DSSShop. Los dos almacenes y sus direcciones son ejemplos académicos, no establecimientos comerciales verificados.
+
+## 4. Ejecutar en Pixel 8
+
+Con backend activo, configurar `API_BASE_URL=http://10.0.2.2:8080/`. Crear/iniciar el Pixel 8 en Device Manager, elegir `app` y pulsar Run. Alternativa con PowerShell desde la raíz, dejando solo el dispositivo objetivo conectado:
 
 ```powershell
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 & $adb devices -l
-# si solo hay una tablet conectada y el emulador está cerrado:
-& $adb reverse tcp:8080 tcp:8080
-& $adb reverse --list
-# si hay varios dispositivos, indica su número de serie:
-& $adb -s SERIAL_TABLET reverse tcp:8080 tcp:8080
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+& $adb -e shell am force-stop es.ugr.dss.dssshop
+& $adb -e shell am start -n es.ugr.dss.dssshop/.views.MainActivity
 ```
 
-4. Cambia en `local.properties` a `API_BASE_URL=http://127.0.0.1:8080/`. Sync y Run seleccionando la tablet. El túnel redirige el puerto 8080 de la tablet a Windows. Repite reverse si desconectas/reinicias. Para comprobar también el cliente web responsive, abre en el navegador de la tablet `http://127.0.0.1:8080/products` mientras el túnel está activo.
-5. Para volver al emulador, cambia la URL a 10.0.2.2 y recompila; alternativamente, crea reverse también para el emulador (`adb -s emulator-5554 reverse tcp:8080 tcp:8080`, usando su serie real) y conserva 127.0.0.1 para ambos. La tablet necesita su propia conexión a internet para Maps, aunque REST viaja por USB.
-6. Al terminar, quita el túnel (`adb -s SERIAL_TABLET reverse --remove tcp:8080`), desconecta y desactiva depuración USB si no la necesitas.
+`10.0.2.2` es el alias al loopback del ordenador desde el emulador. Para simular ubicación de prueba en Granada (zona ETSIIT): `& $adb -e emu geo fix -3.623889 37.197222`. Alternativa: Extended Controls → Location → Set location. En Almacenes, pulsar Mi ubicación y aceptar el permiso durante el uso.
 
-## 7. Arquitectura y endpoints
+## 5. Ejecutar en tablet por USB
+
+En la tablet, con autorización de su propietario, activar Opciones de desarrollador (pulsar siete veces Número de compilación/versión del sistema), Depuración USB y, si el fabricante lo requiere, autorizar Instalar vía USB. Conectar un cable de datos y aceptar la autorización del ordenador. Mantener la tablet desbloqueada al instalar. Cerrar el Pixel o seleccionar expresamente la tablet.
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb devices -l
+& $adb -d reverse tcp:8080 tcp:8080
+& $adb -d reverse --list
+```
+
+Cambiar solo `API_BASE_URL=http://127.0.0.1:8080/` en `local.properties` y mantener SDK y clave. Compilar, instalar y ejecutar:
+
+```powershell
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+& $adb -d shell am force-stop es.ugr.dss.dssshop
+& $adb -d shell am start -n es.ugr.dss.dssshop/.views.MainActivity
+```
+
+ADB reverse conecta el puerto de la tablet con el servidor local del portátil; Maps necesita internet en la tablet. Si hay varios dispositivos, usar `adb -s SERIAL ...` con la serie real (y seleccionar el dispositivo en Android Studio o instalar con `adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk`). Repetir el túnel si se pierde. Para volver a Pixel, cambiar a `10.0.2.2` y recompilar/instalar. Opcionalmente usar `127.0.0.1` para ambos con `& $adb -e reverse tcp:8080 tcp:8080` en el Pixel. Al acabar, eliminar el túnel de la tablet con `& $adb -d reverse --remove tcp:8080` y desactivar depuración USB si no se necesita.
+
+## 6. Estructura del proyecto
+
 ```text
 DSSShop/
-  app/src/main/java/es/ugr/dss/dssshop/
-    api/          Retrofit, interfaz ProductApi y manejo de errores
-    model/        Product, Store, Cart, CartLine, OrderRequest, Receipt
-    adapters/     ProductAdapter, CartAdapter (RecyclerView)
-    views/        MainActivity, CartActivity, MapsActivity, AdminActivity, Ui
-    data/         CartStore (SharedPreferences)
-  app/src/main/res/layout/   pantallas y filas XML
-  app/src/main/res/drawable/ ilustraciones vectoriales de categorías
-  app/src/main/AndroidManifest.xml
-  app/src/debug/AndroidManifest.xml (HTTP solo debug)
-  app/src/test/              tests JUnit
-  backend/                   P1 adaptada; Spring MVC, Security, JPA, H2
-  tests/                     smoke test REST y comprobación Java autónoma
-  docs/                      manual, documentación y pruebas
+├── app/
+│   ├── build.gradle.kts
+│   └── src/
+│       ├── main/
+│       │   ├── java/es/ugr/dss/dssshop/
+│       │   │   ├── api/       # ApiClient, ProductApi, Result
+│       │   │   ├── model/     # Product, Store, Cart, CartLine, OrderRequest, Receipt
+│       │   │   ├── data/      # CartStore, AdminSession
+│       │   │   ├── adapters/  # ProductAdapter, CartAdapter, ProductPresentation
+│       │   │   └── views/     # Main/Cart/Maps/AdminActivity, Navigation, Ui
+│       │   ├── res/          # layout, drawable, color, values
+│       │   └── AndroidManifest.xml
+│       ├── debug/AndroidManifest.xml
+│       └── test/java/        # CartTest (JUnit)
+├── backend/
+│   ├── pom.xml, mvnw, mvnw.cmd, .mvn/
+│   └── src/main/
+│       ├── java/com/example/demo/
+│       │   ├── config/       # cadenas Security y DataInitializer
+│       │   ├── controller/   # REST y controladores web de P1
+│       │   ├── model/        # entidades JPA
+│       │   ├── repository/   # interfaces Spring Data JPA
+│       │   └── service/      # productos, usuarios, carrito web y exportación
+│       └── resources/       # application.properties, catalog-seed.sql, templates, static
+├── gradle/                  # wrapper y criterio JVM 21
+├── tests/                   # CartSelfTest.java, rest_smoke.py, instrucciones
+├── docs/                    # manual, documentación técnica e informe de pruebas
+├── gradlew, gradlew.bat, build.gradle.kts, settings.gradle.kts
+├── local.properties.example
+└── .gitignore
 ```
 
-| Método | Endpoint | Acceso / efecto |
-|---|---|---|
-| GET | /api/products | Público, lista id/name/price/stock |
-| GET | /api/products/{id} | Público, detalle |
-| POST | /api/products | ADMIN, crea (201) |
-| PUT | /api/products/{id} | ADMIN, actualiza (conservado de P1; no se exige pantalla de edición móvil) |
-| DELETE | /api/products/{id} | ADMIN, elimina (204) |
-| GET | /api/admin/me | ADMIN, verifica identidad y rol |
-| GET | /api/stores | Público, nombre y coordenadas de almacenes de demostración |
-| POST | /api/orders | USER/ADMIN, confirma pedido y reduce stock (201); repetición del mismo requestId y usuario devuelve el pedido previo (200) |
+Arquitectura cliente-servidor: Activities + adaptadores → interfaz Retrofit → HTTP/JSON → Spring Security → controladores REST → servicios/repositorios JPA → H2. Google Maps SDK es una integración externa separada. La app usa llamadas asíncronas y representa los datos con Gson. La web P1 usa MVC y Thymeleaf; su carrito no comparte el almacenamiento local de Android.
 
-Checkout envía `{"requestId":"UUID","items":[{"productId":1,"quantity":2}]}` con HTTP Basic. El servidor obtiene identidad autenticada, valida cantidades, bloquea filas de producto, calcula el total desde precios reales, guarda el pedido y reduce stock dentro de una transacción. No hay pago real. Los errores 400/401/403/404/409 se muestran al usuario; el carrito se vacía solo al confirmar. Las credenciales se solicitan en diálogos; no se almacenan en SharedPreferences ni se envían a Maps. El carrito contiene solo productos y cantidades, y un identificador de reintento asociado al nombre de usuario. Para producción, HTTPS obligatorio y autenticación con tokens de corta duración; HTTP Basic local es únicamente una solución docente. Las rutas web mantienen su propio login y CSRF; el API stateless valida rol en servidor.
+## 7. Contrato completo de la API REST
 
-Dependencias: Retrofit 2.11.0, converter-gson 2.11.0, RecyclerView 1.4.0, AppCompat 1.7.0, Maps 19.2.0, Location 21.3.0, JUnit 4.13.2. Java 17 en app, Java 21 en backend. compileSdk 35, minSdk 26, targetSdk 34 (evita cambios de edge-to-edge para la maqueta docente; no es una configuración de publicación en Play Store).
+Base: `http://localhost:8080/api/` en Windows. Las rutas públicas no requieren autenticación; las protegidas usan `Authorization: Basic ...`. La API no utiliza sesiones HTTP del servidor.
 
-## 8. Pruebas y diagnóstico
+| Método | Ruta | Acceso | Éxito | Función |
+|---|---|---|---|---|
+| GET | `/api/products` | Público | 200 | Lista completa (id, name, price, stock) |
+| GET | `/api/products/{id}` | Público | 200 | Detalle; 404 si no existe (servidor, no llamado por ProductApi) |
+| POST | `/api/products` | ADMIN | 201 | Crear producto; ignora el ID recibido |
+| PUT | `/api/products/{id}` | ADMIN | 200 | Actualizar nombre, precio y stock; 404 si no existe |
+| DELETE | `/api/products/{id}` | ADMIN | 204 | Eliminar; 404 si no existe |
+| GET | `/api/stores` | Público | 200 | Almacenes: id, name, latitude, longitude, address |
+| GET | `/api/admin/me` | ADMIN | 200 | Identidad autenticada y rol (`username`, `role`) |
+| POST | `/api/orders` | USER o ADMIN | 201 / 200 | Registrar pedido; 200 al repetir el mismo requestId para el mismo usuario |
+
+Ejemplo de alta/edición:
+
+```json
+{"name":"Ratón de prueba","price":19.99,"stock":10}
+```
+
+Validación: nombre no vacío, máximo 255 caracteres; precio positivo hasta 1.000.000; stock entero de 0 a 100.000. Usar punto decimal en JSON. En Android se admite coma al introducir el precio. Stock cero significa agotado.
+
+Ejemplo de pedido:
+
+```json
+{"requestId":"550e8400-e29b-41d4-a716-446655440000","items":[{"productId":1,"quantity":2}]}
+```
+
+Respuesta ilustrativa (total calculado por el servidor):
+
+```json
+{"id":1,"total":1998.00,"status":"CONFIRMED"}
+```
+
+El pedido admite hasta 100 líneas distintas y cantidades de 1 a 99. Se verifica disponibilidad, se bloquean filas de producto con `PESSIMISTIC_WRITE`, se calcula el precio actual mediante `BigDecimal`, se actualiza stock y se persiste `ShopOrder` en una transacción. La restricción única `(username, request_id)` protege frente a duplicados. Repetir el mismo identificador para el mismo usuario recupera el recibo anterior; no se debe reutilizar para un carrito diferente. La lógica está orientada al entorno local, no garantiza por sí sola una plataforma de pagos distribuida.
+
+| HTTP | Significado |
+|---|---|
+| 400 | Entrada inválida |
+| 401 | Falta autenticación o credenciales incorrectas |
+| 403 | Usuario autenticado sin permisos |
+| 404 | Recurso inexistente |
+| 409 | Producto no disponible o stock insuficiente |
+
+Rutas web heredadas (HTML/formularios, no REST móvil): GET `/`, `/products`, `/cart`, `/login`, `/acceso-denegado`; GET `/products/add`, `/products/edit/{id}`, `/admin`, `/admin/export` para ADMIN; POST `/products/save`, `/products/delete/{id}`, `/cart/add/{id}`, `/cart/remove/{id}`, `/cart/clear`; POST `/login` y `/logout` gestionados por Spring Security. La exportación web genera SQL de productos, no es un respaldo integral de H2.
+
+## 8. Seguridad y persistencia
+
+- `ApiSecurityConfig` (`@Order(1)`) aplica a `/api/**`: HTTP Basic, STATELESS, 401/403 JSON explícitos, CSRF desactivado solo para esta cadena y denegación de rutas no previstas. `SecurityConfig` (`@Order(2)`) conserva login web, sesiones y protección CSRF.
+- `UserService` lee usuarios desde H2; `BCryptPasswordEncoder` compara hashes. Los roles del servidor son la autoridad; deshabilitar botones no sustituye la autorización.
+- `AdminSession` conserva temporalmente la cabecera Basic y el usuario en memoria; se limpia al cerrar sesión, terminar el proceso o fallar la revalidación. No es un token ni se escribe en disco. Checkout pide credenciales por separado.
+- `CartStore` serializa el carrito con Gson en SharedPreferences (privado de la app) y mantiene un UUID por usuario mientras no cambie el carrito. No almacena la contraseña; el stock mostrado en carrito es una instantánea. El servidor revalida stock y precio.
+- El manifiesto principal impide HTTP claro y backup; el manifiesto debug habilita HTTP únicamente para la demo local. No usar Basic sobre HTTP en producción: migrar a HTTPS y autenticación con tokens/revocación.
+- `local.properties`, base H2, APK, certificados y cachés están excluidos por `.gitignore`. No añadirlos a mano ni adjuntar la carpeta de trabajo completa a la entrega. El SHA-1 no sustituye la clave ni es una contraseña.
+
+## 9. Pruebas
+
 ```powershell
 .\gradlew.bat testDebugUnitTest
-.\gradlew.bat assembleDebug
-# con backend y cuentas creadas, en otra terminal desde raíz:
-python tests/rest_smoke.py
+Invoke-Item .\app\build\reports\tests\testDebugUnitTest\index.html
+# Con backend activo y una base de demostración:
+python .\tests\rest_smoke.py
 ```
-El smoke test solicita contraseñas de demo en consola, crea un producto temporal y prueba acceso anónimo, USER, ADMIN, pedido, stock e idempotencia; elimina el producto de prueba al final. Queda un pedido académico de evidencia en H2. Ejecútalo sobre una base de prueba. Las pruebas de emulador/tablet y Maps requieren tu entorno; consulta `docs/03_Pruebas.pdf` para registrar resultados reales.
 
-- Connection refused: verifica backend y puerto 8080, URL y reverse para tablet.
-- 401: credenciales incorrectas/no inicializadas; 403: rol USER intentando administrar.
-- 409: producto eliminado o stock insuficiente; quita la línea o actualiza catálogo.
-- Mapas grises: revisar Maps SDK habilitado, facturación autorizada, clave, SHA-1, paquete y red. Logcat: Authorization failure.
-- No aparece tablet: cable de datos, autorización RSA, driver OEM, `adb devices`.
-- No se obtiene GPS: localización activada, permisos, imagen con Google Play Services; simular punto en emulador.
-- Error de Maven: confirma Java 21 y la disponibilidad de las versiones originales de P1; no se ha probado la descarga en este entorno.
+JUnit: 3 pruebas / 0 fallos / 0 errores en el informe guardado del proyecto. REST: 24/24 solicitudes correctas según la ejecución del 3/12/2026; incluye CRUD, 401/403, 400, 409, 404, pedido e idempotencia. El script crea y elimina un producto temporal y deja un pedido académico. Usar solo datos de prueba. `tests/CartSelfTest.java` permite comprobar el modelo sin Android ni Gradle; instrucciones en `tests/README.md`. Validación funcional comunicada: Pixel 8 y tablet física conectada por USB.
 
-## 9. GitHub sin secretos
-El ZIP no incluye la antigua carpeta .git, base de datos, claves reales, hashes de contraseñas de P1, ni archivos IDE de usuario. El `.gitignore` excluye `local.properties`, bases H2, `.env`, claves de firma, APK/AAB, logs y builds. Los scripts de Gradle y el wrapper oficial generado sí deben versionarse. Nunca añadas contraseñas al README, comandos guardados, capturas, archivos Java/XML o URLs.
+## 10. Solución de incidencias
 
-Crea un repositorio **privado** vacío en GitHub (recomendado para trabajo académico), sin README ni .gitignore remoto. Añade al profesor como colaborador según las instrucciones de la asignatura. En PowerShell, raíz DSSShop:
+| Síntoma | Solución |
+|---|---|
+| Gradle selecciona Java 25 | Seleccionar JDK 21 y `toolchainVersion=21`; `gradlew.bat --stop` |
+| `mvnw.cmd` no encontrado | Entrar en `backend/` |
+| `assembleDebug` OK pero se ve versión antigua | Ejecutar `installDebug` o Run y reabrir DSSShop |
+| `illegal character: \ufeff` | Guardar Java como UTF-8 sin BOM (PowerShell 5.1 añade BOM con `Set-Content -Encoding UTF8`) |
+| No hay conexión REST | Verificar servidor, URL con barra final, ADB reverse y recompilar |
+| `INSTALL_FAILED_USER_RESTRICTED` | Autorizar la instalación USB en la tablet si el propietario lo permite |
+| Mapa vacío | Revisar clave, SDK habilitado, SHA-1, paquete, internet y autorización/facturación |
+| Usuario normal recibe 403 | Comportamiento esperado al entrar en Gestión con contraseña válida |
 
-```powershell
-git init -b main
-git add .
-git status --short
-git check-ignore -v local.properties backend/data/testdb.mv.db
-git ls-files | Select-String 'local\.properties$|\.env$|\.jks$|\.keystore$|\.mv\.db$|\.apk$|\.aab$'
-git diff --cached --stat
-git diff --cached --name-only
-git diff --cached
-# Si no aparecen datos privados ni secretos:
-git commit -m "Implementa DSSShop Android y API REST de P3"
-git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
-git push -u origin main
-```
-La búsqueda de archivos sensibles no debería devolver coincidencias. Revisa el diff local sin compartir capturas con claves. Si algún archivo ya se añadió, retíralo del índice con `git rm --cached local.properties` antes de commit. Si una clave se publicó en algún commit, revócala/rota inmediatamente y elimina el secreto del historial siguiendo la guía de GitHub. No basta con borrar el archivo en un nuevo commit. El profesor debe usar su propia clave Maps y contraseñas locales, no las tuyas. Para la entrega en ZIP, usa el ZIP limpio o genera otro desde Git (`git archive --format=zip --prefix=DSSShop/ -o DSSShop_source.zip HEAD`) tras revisar lo versionado. Nunca comprimas la carpeta de trabajo completa con archivos privados.
+## 11. Entrega y documentación
 
-## 10. Entrega y alcance
-El profesor propone dos ZIP: `LorenzoAragonMercedes_AppSource.zip` (proyecto y backend) y `LorenzoAragonMercedes_DocsAndTests.zip` (README, PDFs, pruebas). Hay que añadir capturas reales de Pixel y tablet y anotar resultados tras ejecutar. No se han inventado capturas ni resultados de dispositivos. Se han usado ilustraciones por categoría en lugar de fotos comerciales específicas, porque P1 no dispone de campo de imagen. Los almacenes y stock inicial son datos de demostración. La página web existente se conserva y se adapta a pantallas estrechas; el checkout de P3 se implementa en Android/API, no como pasarela de pago en el sitio web.
+`docs/01_Manual_usuario.pdf`, `docs/02_Documentacion_tecnica.pdf` y `docs/03_Pruebas.pdf` describen la versión final. `tests/` contiene pruebas reproducibles. Para entregar el código, actualizar y confirmar primero los archivos legítimos en Git, verificar que no hay secretos en los archivos versionados y usar `git archive --format=zip --prefix=DSSShop/ --output=../LorenzoAragonMercedes_AppSource.zip HEAD`. No comprimir toda la carpeta local. El segundo ZIP contiene README, documentación y pruebas, sin credenciales ni datos de ejecución privados.
 
-Referencias: guion P3, DSS_Introduccion_P3, Presentation Google Maps Integration y tutorial de geolocalización entregados por el profesor; documentación oficial [Maps SDK](https://developers.google.com/maps/documentation/android-sdk/get-api-key), [AGP 8.7](https://developer.android.com/build/releases/agp-8-7-0-release-notes), [ADB](https://developer.android.com/tools/adb).
+**Alcance:** prototipo académico local. Las ilustraciones son genéricas, los almacenes ficticios, no existe pasarela de pago y la paginación es en cliente. El carrito web heredado es independiente del carrito Android; la validación final se centra en el cliente Android.
