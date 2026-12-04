@@ -8,11 +8,13 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -23,6 +25,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
+
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.api.Result;
@@ -38,10 +41,12 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     private final ActivityResultLauncher<String[]> permission = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), result -> {
                 if (hasLocation()) locate();
-                else Ui.toast(this, "Permiso denegado. Puedes consultar los almacenes sin compartir ubicación.");
+                else
+                    Ui.toast(this, "Permiso denegado. Puedes consultar los almacenes sin compartir ubicación.");
             });
 
-    @Override protected void onCreate(Bundle b) {
+    @Override
+    protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_maps);
         status = findViewById(R.id.status);
@@ -61,7 +66,8 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
         if (f != null) f.getMapAsync(this);
     }
 
-    @Override public void onMapReady(GoogleMap m) {
+    @Override
+    public void onMapReady(GoogleMap m) {
         map = m;
         map.getUiSettings().setZoomControlsEnabled(true);
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(37.1773, -3.5986), 12));
@@ -88,7 +94,9 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
                 if (marker != null) marker.setTag(s);
             }
             status.setText(stores.size() + " almacenes. Selecciona un marcador");
-        }, e -> { if (!isDestroyed() && !isFinishing()) status.setText(e); });
+        }, e -> {
+            if (!isDestroyed() && !isFinishing()) status.setText(e);
+        });
         if (hasLocation()) locate();
     }
 
@@ -117,7 +125,8 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    @SuppressWarnings("MissingPermission") private void locate() {
+    @SuppressWarnings("MissingPermission")
+    private void locate() {
         if (map == null || !hasLocation()) return;
         map.setMyLocationEnabled(true);
         if (locationRequest != null) locationRequest.cancel();
@@ -135,14 +144,21 @@ public class MapsActivity extends AppCompatActivity implements OnMapReadyCallbac
     }
 
     private void directions() {
-        if (selected == null) { Ui.toast(this, "Selecciona primero un almacén"); return; }
+        if (selected == null) {
+            Ui.toast(this, "Selecciona primero un almacén");
+            return;
+        }
         Uri uri = Uri.parse("https://www.google.com/maps/dir/?api=1&destination="
                 + selected.latitude + "," + selected.longitude + "&travelmode=driving");
-        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
-        catch (ActivityNotFoundException e) { Ui.toast(this, "No hay aplicación para abrir indicaciones"); }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException e) {
+            Ui.toast(this, "No hay aplicación para abrir indicaciones");
+        }
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         if (locationRequest != null) locationRequest.cancel();
         super.onDestroy();
     }

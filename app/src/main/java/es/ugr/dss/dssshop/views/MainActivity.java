@@ -8,9 +8,11 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import es.ugr.dss.dssshop.BuildConfig;
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.adapters.ProductAdapter;
@@ -18,6 +20,7 @@ import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.api.Result;
 import es.ugr.dss.dssshop.data.CartStore;
 import es.ugr.dss.dssshop.model.Product;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +38,8 @@ public class MainActivity extends AppCompatActivity {
     private int page = 0;
     private int pageCount = 0;
 
-    @Override protected void onCreate(Bundle b) {
+    @Override
+    protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_main);
         list = findViewById(R.id.recyclerProducts);
@@ -49,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
         GridLayoutManager grid = new GridLayoutManager(this, 2);
         list.setLayoutManager(grid);
         list.addOnLayoutChangeListener((v, left, top, right, bottom,
-                                       oldLeft, oldTop, oldRight, oldBottom) -> {
+                                        oldLeft, oldTop, oldRight, oldBottom) -> {
             int width = right - left - list.getPaddingLeft() - list.getPaddingRight();
             float dp = width / getResources().getDisplayMetrics().density;
             int columns = Math.max(1, Math.min(4, (int) (dp / 160)));
@@ -57,24 +61,38 @@ public class MainActivity extends AppCompatActivity {
         });
 
         previous.setOnClickListener(v -> {
-            if (!loading && page > 0) { page--; filter(); }
+            if (!loading && page > 0) {
+                page--;
+                filter();
+            }
         });
         next.setOnClickListener(v -> {
-            if (!loading && page + 1 < pageCount) { page++; filter(); }
+            if (!loading && page + 1 < pageCount) {
+                page++;
+                filter();
+            }
         });
         search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            public void beforeTextChanged(CharSequence s, int st, int c, int a) {
+            }
+
             public void onTextChanged(CharSequence s, int st, int before, int c) {
                 page = 0;
                 if (!loading) filter();
             }
-            public void afterTextChanged(Editable e) {}
+
+            public void afterTextChanged(Editable e) {
+            }
         });
         findViewById(R.id.btnRefresh).setOnClickListener(v -> load());
-        Navigation.bind(this, () -> true, () -> { page = 0; if (!loading) filter(); });
+        Navigation.bind(this, () -> true, () -> {
+            page = 0;
+            if (!loading) filter();
+        });
     }
 
-    @Override protected void onResume() {
+    @Override
+    protected void onResume() {
         super.onResume();
         store = new CartStore(this);
         badge();

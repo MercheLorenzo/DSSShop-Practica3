@@ -9,16 +9,19 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.adapters.ProductAdapter;
 import es.ugr.dss.dssshop.api.ApiClient;
 import es.ugr.dss.dssshop.api.Result;
 import es.ugr.dss.dssshop.data.AdminSession;
 import es.ugr.dss.dssshop.model.Product;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +37,8 @@ public class AdminActivity extends AppCompatActivity {
     private int page, pageCount;
     private boolean busy, verified;
 
-    @Override protected void onCreate(Bundle b) {
+    @Override
+    protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_admin);
         list = findViewById(R.id.recyclerProducts);
@@ -49,36 +53,65 @@ public class AdminActivity extends AppCompatActivity {
         login = findViewById(R.id.btnLogin);
         add = findViewById(R.id.btnAdd);
         Navigation.bind(this, () -> !busy, null);
-        previous.setOnClickListener(v -> { if (!busy && page > 0) { page--; render(); } });
-        next.setOnClickListener(v -> { if (!busy && page + 1 < pageCount) { page++; render(); } });
+        previous.setOnClickListener(v -> {
+            if (!busy && page > 0) {
+                page--;
+                render();
+            }
+        });
+        next.setOnClickListener(v -> {
+            if (!busy && page + 1 < pageCount) {
+                page++;
+                render();
+            }
+        });
         search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 page = 0;
                 if (verified && !busy) render();
             }
-            public void afterTextChanged(Editable e) {}
+
+            public void afterTextChanged(Editable e) {
+            }
         });
         login.setOnClickListener(v -> {
             if (busy) return;
             if (AdminSession.authorization() != null) {
-                AdminSession.clear(); verified = false; products.clear(); page = 0;
-                search.setText(""); status.setText("Sesión cerrada"); render(); controls();
+                AdminSession.clear();
+                verified = false;
+                products.clear();
+                page = 0;
+                search.setText("");
+                status.setText("Sesión cerrada");
+                render();
+                controls();
             } else Ui.login(this, "Acceso administrativo", this::authenticate);
         });
         add.setOnClickListener(v -> productForm(null));
-        render(); controls();
+        render();
+        controls();
         if (AdminSession.authorization() != null)
             authenticate(AdminSession.username(), AdminSession.authorization());
     }
 
-    private boolean alive() { return !isFinishing() && !isDestroyed(); }
+    private boolean alive() {
+        return !isFinishing() && !isDestroyed();
+    }
+
     private void authenticate(String username, String auth) {
-        busy = true; verified = false; status.setText("Verificando permisos…"); controls();
+        busy = true;
+        verified = false;
+        status.setText("Verificando permisos…");
+        controls();
         Result.run(ApiClient.getProductApi().admin(auth), response -> {
             if (!alive()) return;
             if (response == null || !"ADMIN".equals(response.get("role"))) {
-                AdminSession.clear(); error("403 - No tienes permiso"); return;
+                AdminSession.clear();
+                error("403 - No tienes permiso");
+                return;
             }
             AdminSession.open(username, auth);
             verified = true;
@@ -86,7 +119,9 @@ public class AdminActivity extends AppCompatActivity {
             load();
         }, e -> {
             if (!alive()) return;
-            AdminSession.clear(); verified = false; error(e);
+            AdminSession.clear();
+            verified = false;
+            error(e);
         });
     }
 
@@ -94,7 +129,8 @@ public class AdminActivity extends AppCompatActivity {
         boolean enabled = verified && !busy && AdminSession.authorization() != null;
         login.setEnabled(!busy);
         login.setText(AdminSession.authorization() == null ? "Iniciar sesión" : "Cerrar sesión");
-        add.setEnabled(enabled); search.setEnabled(enabled);
+        add.setEnabled(enabled);
+        search.setEnabled(enabled);
         previous.setEnabled(enabled && page > 0);
         next.setEnabled(enabled && page + 1 < pageCount);
         Navigation.enabled(this, !busy);
@@ -102,11 +138,15 @@ public class AdminActivity extends AppCompatActivity {
 
     private void load() {
         if (!verified || AdminSession.authorization() == null) return;
-        busy = true; controls();
+        busy = true;
+        controls();
         Result.run(ApiClient.getProductApi().getProducts(), p -> {
             if (!alive()) return;
-            products.clear(); if (p != null) products.addAll(p);
-            busy = false; render(); controls();
+            products.clear();
+            if (p != null) products.addAll(p);
+            busy = false;
+            render();
+            controls();
         }, this::error);
     }
 
@@ -129,7 +169,10 @@ public class AdminActivity extends AppCompatActivity {
         controls();
     }
 
-    private boolean canModify() { return verified && !busy && AdminSession.authorization() != null; }
+    private boolean canModify() {
+        return verified && !busy && AdminSession.authorization() != null;
+    }
+
     private void productForm(Product original) {
         if (!canModify()) return;
         boolean editing = original != null;
@@ -141,7 +184,8 @@ public class AdminActivity extends AppCompatActivity {
         EditText price = field(form, "Precio (€)", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         EditText stock = field(form, "Stock", InputType.TYPE_CLASS_NUMBER);
         if (editing) {
-            name.setText(original.name); price.setText(java.math.BigDecimal.valueOf(original.price).toPlainString());
+            name.setText(original.name);
+            price.setText(java.math.BigDecimal.valueOf(original.price).toPlainString());
             stock.setText(String.valueOf(original.stock));
         } else stock.setText("20");
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
@@ -152,16 +196,36 @@ public class AdminActivity extends AppCompatActivity {
         dialog.setOnShowListener(v -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(w -> {
             if (!canModify()) return;
             String n = name.getText().toString().trim();
-            if (n.isEmpty() || n.length() > 255) { name.setError("Nombre obligatorio (máximo 255 caracteres)"); return; }
-            double p; int units;
-            try { p = Double.parseDouble(price.getText().toString().trim().replace(',', '.')); }
-            catch (NumberFormatException ex) { price.setError("Introduce un precio válido"); return; }
-            if (!Double.isFinite(p) || p <= 0 || p > 1000000) { price.setError("Precio positivo, máximo 1.000.000 €"); return; }
-            try { units = Integer.parseInt(stock.getText().toString().trim()); }
-            catch (NumberFormatException ex) { stock.setError("Introduce un stock entero"); return; }
-            if (units < 0 || units > 100000) { stock.setError("Stock entre 0 y 100.000"); return; }
+            if (n.isEmpty() || n.length() > 255) {
+                name.setError("Nombre obligatorio (máximo 255 caracteres)");
+                return;
+            }
+            double p;
+            int units;
+            try {
+                p = Double.parseDouble(price.getText().toString().trim().replace(',', '.'));
+            } catch (NumberFormatException ex) {
+                price.setError("Introduce un precio válido");
+                return;
+            }
+            if (!Double.isFinite(p) || p <= 0 || p > 1000000) {
+                price.setError("Precio positivo, máximo 1.000.000 €");
+                return;
+            }
+            try {
+                units = Integer.parseInt(stock.getText().toString().trim());
+            } catch (NumberFormatException ex) {
+                stock.setError("Introduce un stock entero");
+                return;
+            }
+            if (units < 0 || units > 100000) {
+                stock.setError("Stock entre 0 y 100.000");
+                return;
+            }
             Product value = new Product(editing ? original.id : null, n, p, units);
-            dialog.dismiss(); busy = true; controls();
+            dialog.dismiss();
+            busy = true;
+            controls();
             retrofit2.Call<Product> call = editing
                     ? ApiClient.getProductApi().update(AdminSession.authorization(), original.id, value)
                     : ApiClient.getProductApi().add(AdminSession.authorization(), value);
@@ -175,19 +239,25 @@ public class AdminActivity extends AppCompatActivity {
     }
 
     private EditText field(LinearLayout form, String hint, int type) {
-        EditText input = new EditText(this); input.setHint(hint); input.setInputType(type);
-        input.setSingleLine(true); form.addView(input); return input;
+        EditText input = new EditText(this);
+        input.setHint(hint);
+        input.setInputType(type);
+        input.setSingleLine(true);
+        form.addView(input);
+        return input;
     }
 
     private void delete(Product p) {
         if (!canModify()) return;
         new AlertDialog.Builder(this).setTitle("Eliminar producto").setMessage(p.name)
-                .setNegativeButton("Cancelar", null).setPositiveButton("Eliminar", (d,w) -> {
+                .setNegativeButton("Cancelar", null).setPositiveButton("Eliminar", (d, w) -> {
                     if (!canModify()) return;
-                    busy = true; controls();
+                    busy = true;
+                    controls();
                     Result.run(ApiClient.getProductApi().delete(AdminSession.authorization(), p.id), r -> {
                         if (!alive()) return;
-                        status.setText("Producto eliminado"); load();
+                        status.setText("Producto eliminado");
+                        load();
                     }, this::error);
                 }).show();
     }
@@ -196,9 +266,18 @@ public class AdminActivity extends AppCompatActivity {
         if (!alive()) return;
         busy = false;
         if (e.startsWith("401") || e.startsWith("403")) {
-            AdminSession.clear(); verified = false; products.clear(); page = 0; render();
+            AdminSession.clear();
+            verified = false;
+            products.clear();
+            page = 0;
+            render();
         }
-        status.setText(e); controls();
+        status.setText(e);
+        controls();
     }
-    @Override public void onBackPressed() { if (!busy) super.onBackPressed(); }
+
+    @Override
+    public void onBackPressed() {
+        if (!busy) super.onBackPressed();
+    }
 }

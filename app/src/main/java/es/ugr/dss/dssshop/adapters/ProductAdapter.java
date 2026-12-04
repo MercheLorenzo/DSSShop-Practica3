@@ -6,10 +6,13 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
+
 import es.ugr.dss.dssshop.R;
 import es.ugr.dss.dssshop.model.Product;
+
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -18,16 +21,23 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
     private final String action;
     private final Consumer<Product> click;
     private final Consumer<Product> edit;
+
     public ProductAdapter(List<Product> products, String action, Consumer<Product> click) {
         this(products, action, click, null);
     }
+
     public ProductAdapter(List<Product> products, String action, Consumer<Product> click, Consumer<Product> edit) {
-        this.products = products; this.action = action; this.click = click; this.edit = edit;
+        this.products = products;
+        this.action = action;
+        this.click = click;
+        this.edit = edit;
     }
+
     public static class Holder extends RecyclerView.ViewHolder {
         final TextView name, price, stock;
         final ImageView image;
         final Button button, details, edit;
+
         Holder(View v) {
             super(v);
             name = v.findViewById(R.id.txtProductName);
@@ -39,11 +49,15 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
             edit = v.findViewById(R.id.btnEdit);
         }
     }
-    @Override public Holder onCreateViewHolder(ViewGroup parent, int type) {
+
+    @Override
+    public Holder onCreateViewHolder(ViewGroup parent, int type) {
         int layout = "Añadir".equals(action) ? R.layout.item_product : R.layout.item_admin_product;
         return new Holder(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
-    @Override public void onBindViewHolder(Holder h, int i) {
+
+    @Override
+    public void onBindViewHolder(Holder h, int i) {
         Product p = products.get(i);
         boolean buying = "Añadir".equals(action);
         h.name.setText(p.name);
@@ -55,7 +69,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
         h.button.setOnClickListener(v -> click.accept(p));
         if (h.edit != null) {
             h.edit.setVisibility(edit == null ? View.GONE : View.VISIBLE);
-            h.edit.setOnClickListener(v -> { if (edit != null) edit.accept(p); });
+            h.edit.setOnClickListener(v -> {
+                if (edit != null) edit.accept(p);
+            });
         }
         View.OnClickListener show = v -> new AlertDialog.Builder(v.getContext())
                 .setTitle("Detalles del producto")
@@ -65,5 +81,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.Holder> 
         h.image.setOnClickListener(show);
         h.name.setOnClickListener(show);
     }
-    @Override public int getItemCount() { return products.size(); }
+
+    @Override
+    public int getItemCount() {
+        return products.size();
+    }
 }
