@@ -166,13 +166,13 @@ Base: `http://localhost:8080/api/` en Windows. Las rutas públicas no requieren 
 | Método | Ruta | Acceso | Éxito | Función |
 |---|---|---|---|---|
 | GET | `/api/products` | Público | 200 | Lista completa (id, name, price, stock) |
-| GET | `/api/products/{id}` | Público | 200 | Detalle; 404 si no existe (servidor, no llamado por ProductApi) |
-| POST | `/api/products` | ADMIN | 201 | Crear producto; ignora el ID recibido |
-| PUT | `/api/products/{id}` | ADMIN | 200 | Actualizar nombre, precio y stock; 404 si no existe |
-| DELETE | `/api/products/{id}` | ADMIN | 204 | Eliminar; 404 si no existe |
+| GET | `/api/products/{id}` | Público | 200 | Detalle, 404 si no existe (servidor, no llamado por ProductApi) |
+| POST | `/api/products` | ADMIN | 201 | Crear producto, ignora el ID recibido |
+| PUT | `/api/products/{id}` | ADMIN | 200 | Actualizar nombre, precio y stock, 404 si no existe |
+| DELETE | `/api/products/{id}` | ADMIN | 204 | Eliminar, 404 si no existe |
 | GET | `/api/stores` | Público | 200 | Almacenes: id, name, latitude, longitude, address |
 | GET | `/api/admin/me` | ADMIN | 200 | Identidad autenticada y rol (`username`, `role`) |
-| POST | `/api/orders` | USER o ADMIN | 201 / 200 | Registrar pedido; 200 al repetir el mismo requestId para el mismo usuario |
+| POST | `/api/orders` | USER o ADMIN | 201 / 200 | Registrar pedido, 200 al repetir el mismo requestId para el mismo usuario |
 
 Ejemplo de alta/edición:
 
